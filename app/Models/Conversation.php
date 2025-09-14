@@ -29,4 +29,17 @@ class Conversation extends Model
     {
         return $this->belongsTo(User::class, 'user_id2', 'id');
     }
+
+    public static function getConversationsForSidebar(User $exceptUser)
+    {
+        $users = User::getUsersExceptUser($exceptUser);
+        $groups = Group::getGroupsForUser($exceptUser);
+
+        // wanna take group and 1 to 1 into same convo list array
+        return $users->map(function (User $user){
+            return $user->toConversationArray();
+        })->concat($groups->map(function (Group $group){
+            return $group->toConversationArray();
+        }));
+    }
 }
