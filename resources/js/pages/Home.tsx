@@ -1,9 +1,11 @@
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import AppLayout from '@/layouts/app-layout';
-import { dashboard } from '@/routes';
-import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
 import ChatLayout from '@/layouts/ChatLayout';
+import { type BreadcrumbItem } from '@/types';
+import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/solid';
+import { useEffect, useRef, useState } from 'react';
+import ConversationHeader from '@/components/chat_app/ConversationHeader';
+import MessageItem from '@/components/chat_app/MessageItem';
+import MessageInput from '@/components/chat_app/MessageInput';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -12,25 +14,44 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-function Home() {
+function Home({ messages }) {
+    const [localMessages, setLocalMessages] = useState([]);
+    const messagesCtrRef = useRef(null);
+
+    useEffect(() => {
+        setLocalMessages(messages);
+    }, [messages]);
     return (
         <>
-            {/*<div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">*/}
-            {/*    <div className="grid auto-rows-min gap-4 md:grid-cols-3">*/}
-            {/*        <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">*/}
-            {/*            <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />*/}
-            {/*        </div>*/}
-            {/*        <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">*/}
-            {/*            <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />*/}
-            {/*        </div>*/}
-            {/*        <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">*/}
-            {/*            <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />*/}
-            {/*        </div>*/}
-            {/*    </div>*/}
-            {/*    <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">*/}
-            {/*        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />*/}
-            {/*    </div>*/}
-            {/*</div>*/}
+            {/* if the messages do not exist we are going to show placeholder */}
+            {!messages && (
+                <div className="flex h-full flex-col items-center justify-center gap-8 text-center opacity-35">
+                    <div className="p-16 text-2xl text-slate-200 md:text-4xl">Please select conversation to see messages</div>
+                    <ChatBubbleLeftRightIcon className="inline-block h-32 w-32" />
+                </div>
+            )}
+            {messages && (
+                <>
+                    <ConversationHeader selectedConversation={selectedConversation} />
+                    {/* Main scrollable area */}
+                    <div ref={messagesCtrRef} className="flex-1 overflow-y-auto p-5">
+                        {/* Messages */}
+                        {localMessages.length === 0 && (
+                            <div className="flex h-full items-center justify-center">
+                                <div className="text-lg text-slate-200">No messages found</div>
+                            </div>
+                        )}
+                        {localMessages.length > 0 && (
+                            <div className="flex flex-1 flex-col">
+                                {localMessages.map((message) => (
+                                    <MessageItem key={message.id} message={message} />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <MessageInput conversation={selectedConversation} />
+                </>
+            )}
         </>
     );
 }
@@ -41,6 +62,6 @@ Home.layout = (page) => {
             <ChatLayout children={page} breadcrumbs={breadcrumbs} />
         </AppLayout>
     );
-}
+};
 
 export default Home;

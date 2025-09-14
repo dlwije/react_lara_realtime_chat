@@ -36,10 +36,34 @@ class Conversation extends Model
         $groups = Group::getGroupsForUser($exceptUser);
 
         // wanna take group and 1 to 1 into same convo list array
-        return $users->map(function (User $user){
+        return $users->map(function (User $user) {
             return $user->toConversationArray();
-        })->concat($groups->map(function (Group $group){
+        })->concat($groups->map(function (Group $group) {
             return $group->toConversationArray();
         }));
+    }
+
+    public static function updateConversationWithMessage($userId1, $userId2, $message)
+    {
+        // Find conversation, by user_id1, user_id2 and update last message id
+        $conversation = Conversation::where(function ($query) use ($userId1, $userId2) {
+            $query->where('user_id1', $userId1)
+                ->where('user_id2', $userId2);
+        })->orWhere(function ($query) use ($userId1, $userId2) {
+            $query->where('user_id1', $userId2)
+                ->where('user_id2', $userId1);
+        })->first();
+
+        if ($conversation) {
+            $conversation->update([
+                'last_message_id' => $message->id,
+            ]);
+        } else {
+            Conversation::create([
+                'user_id1' => $userId1,
+                'user_id2' => $userId2,
+                'last_message_id' => $message->id,
+            ]);
+        }
     }
 }

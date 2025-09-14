@@ -59,4 +59,13 @@ class Group extends Model
             'last_message_date' => $this->last_message_date,
         ];
     }
+
+    public static function updateGroupWithMessage($group_id, $message)
+    {
+        // Create or update group with received group_id and message
+        return self::updateOrCreate(
+            ['id' => $group_id], // Search Condition
+            ['last_message_id' => $message->id] // Values to update
+        );
+    }
 }
