@@ -40,3 +40,25 @@ export interface User {
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
 }
+export type ChatItem = {
+    id: number;
+    name: string;
+    is_group: boolean;
+    is_user: boolean;
+    is_admin?: boolean; // for users
+    owner_id?: number;  // for groups
+    users?: User[];
+    user_ids?: number[];
+    created_at: string;
+    updated_at: string;
+    blocked_at?: string;
+    last_message: string | null;
+    last_message_date: string | null;
+};
+
+/* --- EXTEND Inertia’s PageProps globally --- */
+declare module '@inertiajs/core' {
+    export interface PageProps extends SharedData {
+        conversations: ChatItem[];
+    }
+}

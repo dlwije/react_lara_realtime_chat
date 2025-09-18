@@ -15,9 +15,6 @@ const ChatLayout = ({ children, breadcrumbs }) => {
 
     const isUserOnline = (userId) => onlineUsers[userId];
 
-    console.log('conversations', conversations);
-    console.log('selectedConversation', selectedConversation);
-
     const onSearch = (e) => {
         const search = e.target.value.toLowerCase();
         // setting LocalConversation because i dont wanna loss sorting and i am watching localConversation and update sortedConvo
@@ -64,6 +61,7 @@ const ChatLayout = ({ children, breadcrumbs }) => {
 
     // use effect to call when component mounted
     useEffect(() => {
+        // listening to a presence channel by using join.
         Echo.join('online')
             .here((users) => { // When ever I connect i get all the other users connected
                 // Here users I wanna convert into a map

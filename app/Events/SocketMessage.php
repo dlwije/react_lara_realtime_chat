@@ -46,7 +46,7 @@ class SocketMessage implements ShouldBroadcastNow
             $channels[] = new PrivateChannel('message.group.' . $m->group_id);
         } else {
             // here sort will make the collect from sender and receiver which ever lower value goes to 1st position and other to 2nd and implode to combine them with -
-            new PrivateChannel('message.user.' . collect([$m->sender_id, $m->receiver_id])->sort()->implode('-'));
+            $channels[] = new PrivateChannel('message.user.' . collect([$m->sender_id, $m->receiver_id])->sort()->implode('-'));
         }
         return $channels;
     }
