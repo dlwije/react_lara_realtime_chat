@@ -24,6 +24,8 @@ function Home({ selectedConversation = null, messages = null }) {
     const [scrollFromBottom, setScrollFromBottom] = useState(0);
     const loadMoreIntersect = useRef(null);
     const messagesCtrRef = useRef(null);
+    const [showAttachmentPreview, setShowAttachmentPreview] = useState(false);
+    const [previewAttachment, setPreviewAttachment] = useState({});// object
     const { on } = useEventBus();
 
     const messageCreated = (message) => {
@@ -82,6 +84,17 @@ function Home({ selectedConversation = null, messages = null }) {
 
         // noMoreMessages dependence bcs even though there is noMoreMessages true, it is not stopping sending request
     }, [localMessages, noMoreMessages]);
+
+    const onAttachmentClick = (attachments, inde) => {
+        // set on preview attachments. its gonna be an object
+        // This will set data to preview on model
+        setPreviewAttachment({
+            attachments,
+            inde
+        });
+        // This will flags to model show or not
+        setShowAttachmentPreview(true);
+    }
 
     useEffect(() => {
         // We add timeout to fire the event after properly rendered the component
@@ -174,6 +187,15 @@ function Home({ selectedConversation = null, messages = null }) {
                     </div>
                     <MessageInput conversation={selectedConversation} />
                 </>
+            )}
+
+            {previewAttachment.attachments && (
+                <AttachmentPreviewModel
+                    attachments={previewAttachment.attachments}
+                    index={previewAttachment.inde}
+                    show={showAttachmentPreview}
+                    onClose={() => setShowAttachmentPreview(false)}
+                />
             )}
         </>
     );

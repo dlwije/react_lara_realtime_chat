@@ -3,6 +3,7 @@ import { route } from 'ziggy-js';
 import UserAvatar from '@/components/chat_app/UserAvatar.jsx';
 import GroupAvatar from '@/components/chat_app/GroupAvatar.jsx';
 import UserOptionsDropdown from '@/components/chat_app/UserOptionsDropdown.jsx';
+import { formatMessageDateShort } from '@/lib/helpers.jsx';
 
 
 const ConversationItem = ({ conversation, selectedConversation = null, online = null }) => {
@@ -56,7 +57,7 @@ const ConversationItem = ({ conversation, selectedConversation = null, online = 
                     </h3>
                     {conversation.last_message_date && (
                         <span className={"text-nowrap"}>
-                            {conversation.last_message_date}
+                            {formatMessageDateShort(conversation.last_message_date)}
                         </span>
                     )}
                 </div>

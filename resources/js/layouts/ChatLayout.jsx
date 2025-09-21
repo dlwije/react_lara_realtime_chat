@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { PencilSquareIcon } from '@heroicons/react/24/outline/index.js';
 import { Input } from '@/components/ui/input.js';
 import ConversationItem from '@/components/chat_app/ConversationItem.jsx';
+import message from '@/routes/message/index.js';
+import { useEventBus } from '@/components/chat_app/EvenBus.js';
 
 const ChatLayout = ({ children, breadcrumbs }) => {
     const page = usePage();
@@ -12,6 +14,7 @@ const ChatLayout = ({ children, breadcrumbs }) => {
     const [sortedConversations, setSortedConversations] = useState([]);
 
     const [onlineUsers, setOnlineUsers] = useState({});
+    const {on} = useEventBus();
 
     const isUserOnline = (userId) => onlineUsers[userId];
 
@@ -26,6 +29,47 @@ const ChatLayout = ({ children, breadcrumbs }) => {
             }),
         );
     }
+
+    const messageCreated = (message) => {
+        // when a new message comes that conversation or group should come to the first from side list.
+        // old users means actually existing conversations. this might be user or group
+        setLocalConversations((oldUsers) => {
+            return oldUsers.map((u) => {
+                // If the message is for user
+                if(
+                    message.receiver_id &&
+                    !u.is_group &&
+                    (u.id == message.sender_id || u.id == message.receiver_id)
+                ){
+                    u.last_message = message.message;
+                    u.last_message_date = message.created_at;
+                    return u;
+                }
+                // If the message is for group
+                if(
+                    message.group_id &&
+                    u.is_group &&
+                    u.id == message.group_id
+                ){
+                    u.last_message = message.message;
+                    u.last_message_date = message.created_at;
+                    return u;
+                }
+                return u;
+            })
+
+        })
+    }
+
+    // creating event listener by event bus through that message create
+    useEffect(() => {
+        const offCreated = on("message.created", messageCreated);
+
+        // calling to unsubscribe or off
+        return () => {
+            offCreated();
+        }
+    }, [on])
 
     // when the local convo change will do the sort of local convo
     useEffect(() => {
@@ -100,19 +144,19 @@ const ChatLayout = ({ children, breadcrumbs }) => {
     return (
         <>
             {/*w-full to stretch full, flex-1 to full stretch on full height*/}
-            <div className="flex-1 w-full flex overflow-hidden">
+            <div className="flex h-screen">
                 {/*split into two parts. first part left for conversations, Right side render all messages of it */}
 
                 {/* will have fixed with */}
                 {/* full width on small screen, above small 220 px width, above medium 300 px width. And additional dynamic classes*/}
                 {/* if the conversation get selected whole convo will jump to left side and hidden '-ml-[100%]', Larger will be stick on left 'sm:ml-0' */}
                 <div
-                    className={`transition-all w-full sm:w-[220px] md:w-[300px] bg-slate-800 flex flex-col overflow-hidden
+                    className={`flex w-80 flex-col border-r border-gray-200 p-4
                     ${selectedConversation ? "-ml-[100%] sm:ml-0" : ""}
                     `}
                 >
                     <div className="flex items-center justify-between py-2 px-3 text-xl font-medium text-gray-200">
-                        My Conversations
+                        Chat
                         {/* tooltip and tooltip-left is from daisy ui*/}
                         <div className="tooltip tooltip-left"
                              data-tip="Create new group">
@@ -130,7 +174,7 @@ const ChatLayout = ({ children, breadcrumbs }) => {
                         />
                     </div>
                     {/* Actual conversations. overflow auto for scrollable area*/}
-                    <div className="flex-1 overflow-auto">
+                    <div className="flex-1 space-y-2 overflow-y-auto pr-2">
                         {sortedConversations.map((conversation) => (
                             // here i am using composite key because there could be duplicate ids if we use group_id or user_id
                             <ConversationItem
