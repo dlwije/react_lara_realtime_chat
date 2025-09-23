@@ -10,6 +10,7 @@ import { useEventBus } from '@/components/chat_app/EvenBus';
 import axios from 'axios';
 import { route } from 'ziggy-js';
 import message from '@/routes/message';
+import AttachmentPreviewModel from '@/components/chat_app/AttachmentPreviewModel';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -180,7 +181,7 @@ function Home({ selectedConversation = null, messages = null }) {
                                 {/*When ever our scroll position hits to the div, then we are going to load more messages*/}
                                 <div ref={loadMoreIntersect}></div>
                                 {localMessages.map((message) => (
-                                    <MessageItem key={message.id} message={message} />
+                                    <MessageItem key={message.id} message={message} attachmentClick={onAttachmentClick} />
                                 ))}
                             </div>
                         )}

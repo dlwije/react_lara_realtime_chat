@@ -12,6 +12,9 @@ import NewMessageInput from '@/components/chat_app/NewMessageInput.jsx';
 import { route } from 'ziggy-js';
 import EmojiPicker from 'emoji-picker-react';
 import { Popover } from '@headlessui/react';
+import { isAudio, isImage} from '@/lib/helpers.jsx';
+import AttachmentPreview from '@/components/chat_app/AttachmentPreview.jsx';
+import CustomAudioPlayer from '@/components/chat_app/CustomAudioPlayer.jsx';
 
 export default function MessageInput({ conversation }) {
     const [newMessage, setNewMessage] = useState('');
@@ -38,7 +41,7 @@ export default function MessageInput({ conversation }) {
     const onSendClick = () => {
         if (messageSending) return;
 
-        if (newMessage.trim() === '') {
+        if (newMessage.trim() === "" && chosenFiles.length === 0) {
             setInputErrorMessage('Please provide a message or upload attachments.');
 
             // Wanna disappear after 3 seconds
@@ -152,41 +155,44 @@ export default function MessageInput({ conversation }) {
                 {/*file preview div*/}
                 <div className="flex flex-wrap gap-1 mt-2">
                     {chosenFiles.map((file) => {
-                        <div key={file.file.name} className={
-                            `relative flex justify-between cursor-pointer` + (!isImage(file.file) ? " w-[240px]" : "")
-                        }>
-                            {isImage(file.file) && (
-                                <img
-                                    src={file.url}
-                                    alt=""
-                                    className={"w-16 h-16 object-cover"}
-                                />
-                            )}
-                            {/*Create custom player for the audio*/}
-                            {isAudio(file.file) && (
-                                <CustomAudioPlayer
-                                    file={file}
-                                    showVolume={false}
-                                />
-                            )}
-                            {/*if it is not an audio or image just show the preview*/}
-                            {!isAudio(file.file) && !isImage(file.file) && (
-                                <AttachmentPreview file={file} />
-                            )}
-                            {/*Button for the remove attachments*/}
-                            <button
-                                onClick={() => {
-                                    setChosenFiles(
-                                        chosenFiles.filter(
-                                            (f) => f.file.name !== file.file.name
+                        return (
+                            <div key={file.file.name} className={
+                                `relative flex justify-between cursor-pointer` + (!isImage(file.file) ? " w-[240px]" : "")
+
+                            }>
+                                {isImage(file.file) && (
+                                    <img
+                                        src={file.url}
+                                        alt=""
+                                        className={"w-16 h-16 object-cover"}
+                                    />
+                                )}
+                                {/*Create custom player for the audio*/}
+                                {isAudio(file.file) && (
+                                    <CustomAudioPlayer
+                                        file={file}
+                                        showVolume={false}
+                                    />
+                                )}
+                                {/*if it is not an audio or image just show the preview*/}
+                                {!isAudio(file.file) && !isImage(file.file) && (
+                                    <AttachmentPreview file={file} />
+                                )}
+                                {/*Button for the remove attachments*/}
+                                <button
+                                    onClick={() => {
+                                        setChosenFiles(
+                                            chosenFiles.filter(
+                                                (f) => f.file.name !== file.file.name
+                                            )
                                         )
-                                    )
-                                }}
-                                className="absolute w-6 h-6 rounded-full bg-gray-800 -right-2-top-2 text-gray-300 hover:text-gray-100 z-10"
-                            >
-                                <XCircleIcon className="w-6" />
-                            </button>
-                        </div>
+                                    }}
+                                    className="absolute w-6 h-6 rounded-full bg-gray-800 -right-2-top-2 text-gray-300 hover:text-gray-100 z-10"
+                                >
+                                    <XCircleIcon className="w-6" />
+                                </button>
+                            </div>
+                        )
                     })}
                 </div>
             </div>

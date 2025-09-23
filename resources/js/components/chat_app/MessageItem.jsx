@@ -2,8 +2,9 @@ import { usePage } from '@inertiajs/react';
 import ReactMarkdown from 'react-markdown';
 import UserAvatar from '@/components/chat_app/UserAvatar.jsx';
 import { formatMessageDateLong } from '@/lib/helpers.jsx';
+import MessageAttachments from '@/components/chat_app/MessageAttachments.jsx';
 
-export default function MessageItem ({ message }){
+export default function MessageItem ({ message, attachmentClick }){
     const currentUser = usePage().props.auth.user;
 
     return (
@@ -40,3 +41,5 @@ export default function MessageItem ({ message }){
         </div>
     )
 }
+
+//https://www.youtube.com/watch?v=UyEZ74l40yU&t=2075s
