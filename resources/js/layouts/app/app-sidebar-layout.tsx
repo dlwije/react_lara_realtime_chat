@@ -6,6 +6,8 @@ import { type BreadcrumbItem } from '@/types';
 import { type PropsWithChildren, useEffect } from 'react';
 import { usePage } from '@inertiajs/react';
 import { useEventBus } from '@/components/chat_app/EvenBus';
+import Toast from '@/components/chat_app/Toast';
+import NewMessageNotification from '@/components/chat_app/NewMessageNotification';
 
 export default function AppSidebarLayout({ children, breadcrumbs = [] }: PropsWithChildren<{ breadcrumbs?: BreadcrumbItem[] }>) {
     const page = usePage();
@@ -84,6 +86,8 @@ export default function AppSidebarLayout({ children, breadcrumbs = [] }: PropsWi
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 {children}
             </AppContent>
+            <Toast />
+            <NewMessageNotification />
         </AppShell>
     );
 }

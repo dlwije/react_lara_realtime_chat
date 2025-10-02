@@ -2,13 +2,15 @@ import { isAudio, isImage, isPDF, isPreviewable, isVideo } from '../../lib/helpe
 import { ArrowDownTrayIcon, PaperClipIcon, PlayCircleIcon } from '@heroicons/react/24/solid/index.js';
 
 const MessageAttachments = ({ attachments, attachmentClick }) => {
+    // console.log("MessageAttachments.jsx");
+    // console.log(attachments);
     return (
         <>
             {attachments.length > 0 && (
                 <div className="mt-2 flex flex-wrap justify-end gap-1">
                     {attachments.map((attachment, ind) => (
                         <div
-                            onClick={(ev) => attachmentClick(attachment, ind)}
+                            onClick={(ev) => attachmentClick(attachment, ind, attachments)}
                             key={attachment.id}
                             className={`group flex flex-col items-center justify-center text-gray-500 relative cursor-pointer` +
                                 (!isAudio(attachment) ? "w-84" : "w-32 aspect-square bg-blue-100")

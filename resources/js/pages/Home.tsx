@@ -27,8 +27,11 @@ function Home({ selectedConversation = null, messages = null }) {
     const messagesCtrRef = useRef(null);
     const [showAttachmentPreview, setShowAttachmentPreview] = useState(false);
     const [previewAttachment, setPreviewAttachment] = useState({});// object
+    const [allPreviewAttachment, setAllPreviewAttachment] = useState([]);// object
     const { on } = useEventBus();
 
+    // console.log("Home")
+    // console.log(selectedConversation);
     const messageCreated = (message) => {
         if (
             selectedConversation &&
@@ -86,12 +89,12 @@ function Home({ selectedConversation = null, messages = null }) {
         // noMoreMessages dependence bcs even though there is noMoreMessages true, it is not stopping sending request
     }, [localMessages, noMoreMessages]);
 
-    const onAttachmentClick = (attachments, inde) => {
+    const onAttachmentClick = (attachments, ind) => {
         // set on preview attachments. its gonna be an object
         // This will set data to preview on model
         setPreviewAttachment({
             attachments,
-            inde
+            ind
         });
         // This will flags to model show or not
         setShowAttachmentPreview(true);
@@ -193,7 +196,7 @@ function Home({ selectedConversation = null, messages = null }) {
             {previewAttachment.attachments && (
                 <AttachmentPreviewModel
                     attachments={previewAttachment.attachments}
-                    index={previewAttachment.inde}
+                    index={previewAttachment.ind}
                     show={showAttachmentPreview}
                     onClose={() => setShowAttachmentPreview(false)}
                 />

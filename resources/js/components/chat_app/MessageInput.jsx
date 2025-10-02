@@ -15,6 +15,8 @@ import { Popover } from '@headlessui/react';
 import { isAudio, isImage} from '@/lib/helpers.jsx';
 import AttachmentPreview from '@/components/chat_app/AttachmentPreview.jsx';
 import CustomAudioPlayer from '@/components/chat_app/CustomAudioPlayer.jsx';
+import AudioRecorder from '@/components/chat_app/AudioRecorder.jsx';
+import { useEventBus } from '@/components/chat_app/EvenBus.js';
 
 export default function MessageInput({ conversation }) {
     const [newMessage, setNewMessage] = useState('');
@@ -22,6 +24,7 @@ export default function MessageInput({ conversation }) {
     const [messageSending, setMessageSending] = useState(false);
     const [chosenFiles, setChosenFiles] = useState([]);
     const [uploadProgress, setUploadProgress] = useState(0);
+    const { emit } = useEventBus();
 
     const onFileChange = (ev) => {
         const files = ev.target.files;
@@ -34,11 +37,13 @@ export default function MessageInput({ conversation }) {
                 url: URL.createObjectURL(file),
             }
         });
+        ev.target.value = null;
 
         setChosenFiles((prevFiles) => [...prevFiles, ...updatedFiles]);
     }
 
     const onSendClick = () => {
+        emit('toast.show', 'Message sent')
         if (messageSending) return;
 
         if (newMessage.trim() === "" && chosenFiles.length === 0) {
@@ -103,8 +108,8 @@ export default function MessageInput({ conversation }) {
 
         axios.post(route('message.store'), data)
     }
-    const sendRequest = (formData) => {
-
+    const recordedAudioReady = (file, url) => {
+        setChosenFiles((prevFiles) => [...prevFiles, { file,url }]);
     }
 
 
@@ -127,6 +132,7 @@ export default function MessageInput({ conversation }) {
                            className={'absolute left-0 top-0 right-0 bottom-0 z-20 opacity-0 cursor-pointer'}
                     />
                 </button>
+                <AudioRecorder fileReady={recordedAudioReady} />
             </div>
             {/* xs:order-2, extra small devices very first element, but larger devices 2nd element */}
             <div className="order-1 px-3 xs:p-0 min-w-[220px] basis-full xs:basis-0 xs:order-2 flex-1 relative">

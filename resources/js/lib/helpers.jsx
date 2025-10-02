@@ -81,7 +81,7 @@ export const isVideo = (attachment) => {
 export const isAudio = (attachment) => {
     let mime = attachment.mime || attachment.type;
     mime = mime.split("/");
-    return mime[0].toLowerCase() === "video"; // take the first part
+    return mime[0].toLowerCase() === "audio"; // take the first part
 }
 
 export const isPDF = (attachment) => {
